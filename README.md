@@ -17,15 +17,12 @@
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
 </p>
 
-> [!WARNING]
-> **Community branch — not maintained or tested by the project owner.**
+> [!NOTE]
+> **Community-maintained macOS port.**
 > The macOS (Apple Silicon) support on this branch was contributed by
 > [William Wessex](https://github.com/wwessex) ([pull request #22](https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop/pull/22)).
-> The maintainer doesn't have a Mac, so keeping this branch up to date with each
-> release and packaging it was done with the help of AI.
-> It has not been built, run or reviewed on a Mac by the maintainer, it is not part
-> of any official release, and it may lag behind `main`. Use it at your own risk.
-> Official builds are Windows and Linux only.
+> This fork publishes the [notarised Apple Silicon release](https://github.com/wwessex/Stream-Tube-Desktop/releases/tag/macos-safari-1.0.6).
+> The release notes list the macOS and Safari versions tested with that ZIP.
 
 <p align="center">
   <a href="#macos-preview">See Stream Tube running on Apple Silicon macOS</a>
@@ -177,8 +174,8 @@ The [Stream Tube 1.0.6 for Apple Silicon release](https://github.com/wwessex/Str
 Follow **Install on Apple Silicon** on the release page and verify the download
 with the [SHA-256 checksum file](https://github.com/wwessex/Stream-Tube-Desktop/releases/download/macos-safari-1.0.6/SHA256SUMS.txt).
 
-The [macOS build instructions](#macos-local-build) cover the 1.0.0 checkout.
-The [macOS release checklist](#macos-release-checklist) records the 0.7.2-alpha tests.
+The [macOS source-build instructions](#macos-local-build) cover the 1.0.0 checkout.
+The [historical macOS checklist](#macos-release-checklist) records the 0.7.2-alpha tests.
 
 <p align="center">
   <a href="docs/screenshots/macos-picture-in-picture.png">
@@ -208,7 +205,7 @@ The [macOS release checklist](#macos-release-checklist) records the 0.7.2-alpha 
 
 ## Install
 
-Get the latest build from the [Releases page](https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop/releases).
+For upstream builds, see the [Releases page](https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop/releases).
 This is an early alpha, so expect rough edges.
 
 **Windows 10/11 (64-bit)**: run `StreamTube-<version>-setup.exe`. It installs for
@@ -254,40 +251,43 @@ sudo dnf install mpv-libs     # Fedora
 sudo pacman -S mpv            # Arch
 ```
 
-**macOS (Apple Silicon), unofficial.** Releases may include a
-`StreamTube-<version>-macos-arm64-UNOFFICIAL.zip`. It is built from the
+**macOS (Apple Silicon).** Download the notarised Safari ZIP from the
+[Stream Tube 1.0.6 for Apple Silicon release](https://github.com/wwessex/Stream-Tube-Desktop/releases/tag/macos-safari-1.0.6).
+Install Homebrew if needed and run `brew install mpv`. Extract the ZIP in
+Finder, move **Stream Tube Safari Test (macos-106).app** into **Applications**,
+and open it from there.
+
+**Community workflow builds.** Older upstream releases may include
+`StreamTube-<version>-macos-arm64-UNOFFICIAL.zip` from the
 [`community/macos-apple-silicon`](https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop/tree/community/macos-apple-silicon)
-branch, contributed by [William Wessex](https://github.com/wwessex). I don't have a
-Mac, so keeping that branch up to date and packaging it is done with the help of AI.
-It is **not tested on a real Mac by the maintainer** and isn't supported: use it at
-your own risk.
-It needs `brew install mpv`, and since it isn't notarised, macOS will warn before
-opening it.
+branch, contributed by [William Wessex](https://github.com/wwessex).
+The macOS build workflow uses `StreamTube-<version>-macos-arm64.zip`.
+These workflow bundles are ad hoc signed and use Homebrew’s libmpv.
+Apple describes Gatekeeper’s distribution requirements in its guidance on
+[Developer ID signing and notarisation](https://developer.apple.com/developer-id/).
+The [local build instructions](#macos-local-build) also produce a runnable bundle.
 
 Downloads above 360p need yt-dlp and FFmpeg. The app offers to fetch both the first
 time you need them, on Windows and Linux, or get them any time from *Settings → Downloads*.
 You can also install them with your package manager instead.
 
-**macOS (Apple Silicon preview).** Install mpv with `brew install mpv`, then
-extract `StreamTube-<version>-macos-arm64.zip` if it is available for the release.
-The bundle uses Homebrew's libmpv at runtime. GitHub builds are ad hoc signed.
-Standard Gatekeeper acceptance of a downloaded app requires
-[Developer ID signing and notarisation](https://developer.apple.com/developer-id/).
-The [local build instructions](#macos-local-build) also produce a runnable bundle.
-
 ### Verifying a download
 
-Every file on a release is built by the public [Release workflow](.github/workflows/release.yml)
-on GitHub's runners. Each release lists the files' SHA-256 checksums in `SHA256SUMS.txt`,
-and each file has a signed build provenance attestation that ties it to the workflow
-run that built it. With the [GitHub CLI](https://cli.github.com):
+The public [Release workflow](.github/workflows/release.yml) generates
+`SHA256SUMS.txt` and signed build provenance attestations for the assets it
+builds. Use the [GitHub CLI](https://cli.github.com) to verify a workflow-built
+download, as in this Windows example.
 
 ```sh
 gh attestation verify StreamTube-1.0.0-setup.exe --repo Avaneesh-Inamdar/Stream-Tube-Desktop
 ```
 
-Check a download against those before running it. The in-app updater also checks
-the installer's SHA-256 before running it.
+For this fork’s locally built, Developer ID–signed and notarised 1.0.6 Safari
+ZIP, download the published [`SHA256SUMS.txt`](https://github.com/wwessex/Stream-Tube-Desktop/releases/download/macos-safari-1.0.6/SHA256SUMS.txt).
+Put the ZIP and checksum file in the same folder and run
+`shasum -a 256 -c SHA256SUMS.txt` from that folder.
+
+The Windows in-app updater also checks the installer’s SHA-256 before running it.
 
 ## Building
 
@@ -323,6 +323,10 @@ It lands in `dist\`. On Linux, install the packages listed in
 
 ### macOS local build
 
+These commands build the 1.0.0 source on this branch. For the published
+notarised ZIP, follow **Install on Apple Silicon** on the
+[1.0.6 release page](https://github.com/wwessex/Stream-Tube-Desktop/releases/tag/macos-safari-1.0.6).
+
 Install the Xcode Command Line Tools and the Homebrew `mpv` formula. The formula
 also supplies FFmpeg and yt-dlp. Use Rust 1.100.0 or a compatible stable toolchain.
 
@@ -340,13 +344,16 @@ For a checkout in a synchronised folder, you can pass a local output directory
 as the script's first argument, for example `"$HOME/Downloads/StreamTube-builds"`.
 
 The [macOS build workflow](.github/workflows/macos.yml) builds and tests the
-Apple Silicon bundle on GitHub. It uploads a ZIP as a workflow artifact. Tagged
-release builds collect that ZIP in the project's draft release.
+ad hoc-signed Apple Silicon bundle on GitHub and uploads it as a workflow ZIP.
+The upstream Release workflow collects that ZIP when it builds a draft release.
 
 #### Safari watch-history prototype
 
-For watch-history sync and comment reactions using a single Safari connection,
-build the separate **Stream Tube Safari
+For the notarised 1.0.6 ZIP, follow **Connect YouTube in Safari** on the
+[release page](https://github.com/wwessex/Stream-Tube-Desktop/releases/tag/macos-safari-1.0.6).
+Leave **Allow unsigned extensions** off.
+
+For development on this 1.0.0 checkout, build the separate **Stream Tube Safari
 Prototype.app** with its embedded extension and follow the [build and connection
 instructions](packaging/macos/safari-history/README.md). You grant the extension
 access to `www.youtube.com` and choose when to connect a signed-in tab. The app
@@ -356,15 +363,15 @@ To test alongside older prototypes, [build a labelled Safari test copy](packagin
 
 The player queues a final watch-time report when you close it or exit Stream
 Tube. [Opt-in playback diagnostics](packaging/macos/safari-history/README.md#playback-diagnostics)
-show playback timing, state and HTTP status. In the [verified quit and resume
-test](packaging/macos/safari-history/README.md#verified-quit-and-resume), Safari
-opened the video directly from YouTube Watch History at the reported position
-to the whole second.
+show playback timing, state and HTTP status. In the [prototype quit-and-resume
+test](packaging/macos/safari-history/README.md#verified-quit-and-resume) at
+`1302fee`, quitting saved 57.208 seconds and the final report received HTTP 204.
+Safari resumed directly from YouTube Watch History at 0:57.
 
 #### macOS release checklist
 
-The following foreground checks passed on Apple Silicon for **0.7.2-alpha**
-(`c48a333`). [GitHub Actions build](https://github.com/wwessex/Stream-Tube-Desktop/actions/runs/45294866908)
+**Historical macOS checks for 0.7.2-alpha (`c48a333`).** The following foreground
+checks passed on Apple Silicon. [GitHub Actions build](https://github.com/wwessex/Stream-Tube-Desktop/actions/runs/45294866908)
 and [Apple Silicon ZIP](https://github.com/wwessex/Stream-Tube-Desktop/actions/runs/45294866908/artifacts/14875972585).
 
 - [x] Open **Settings** from the **Stream Tube** menu and with **⌘,**. Both open
@@ -375,6 +382,9 @@ and [Apple Silicon ZIP](https://github.com/wwessex/Stream-Tube-Desktop/actions/r
 - [x] With PiP open, enter and exit native fullscreen in TextEdit. PiP is visible
   above TextEdit before fullscreen, in its fullscreen Space, and after returning
   to the original Space.
+
+For the notarised 1.0.6 ZIP, see **Verified on the exact ZIP** in the
+[1.0.6 release notes](https://github.com/wwessex/Stream-Tube-Desktop/releases/tag/macos-safari-1.0.6).
 
 #### Check hardware decoding
 
