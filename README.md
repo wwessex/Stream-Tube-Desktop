@@ -172,6 +172,11 @@ goes through libmpv, so it starts fast and scrolls smoothly even with big feeds.
 ### macOS preview
 
 These screenshots show Stream Tube running on Apple Silicon macOS.
+
+The [Stream Tube 1.0.6 for Apple Silicon release](https://github.com/wwessex/Stream-Tube-Desktop/releases/tag/macos-safari-1.0.6) includes the notarised Safari ZIP.
+Follow **Install on Apple Silicon** on the release page and verify the download
+with the [SHA-256 checksum file](https://github.com/wwessex/Stream-Tube-Desktop/releases/download/macos-safari-1.0.6/SHA256SUMS.txt).
+
 The [macOS build instructions](#macos-local-build) cover the 1.0.0 checkout.
 The [macOS release checklist](#macos-release-checklist) records the 0.7.2-alpha tests.
 
